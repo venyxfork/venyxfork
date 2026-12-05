@@ -15,7 +15,18 @@ const unknownKey = Enum.KeyCode:FromValue(0)
 const gothamSemibold = Font.fromName("GothamSSm", Enum.FontWeight.SemiBold)
 
 local utility = {}
-local lastNotification: UDim2? = nil
+const notificationHeight = 60
+const notificationPadding = 10
+const notificationLifetime = 4
+local notificationStack = {}
+
+local function reflowNotifications()
+	for index, entry in notificationStack do
+		utility:Tween(entry, {
+			Position = UDim2.new(0, notificationPadding, 1, -(index * (notificationHeight + notificationPadding)))
+		}, 0.2)
+	end
+end
 
 local objects = {}
 local themes = {
@@ -591,15 +602,11 @@ do
 		local text = data.text or "nil text"
 		local callback = data.callback or function() end
 
-		if self.activeNotification then
-			self.activeNotification = self.activeNotification()
-		end
-
 		local notification = utility:Create("ImageLabel", {
 			Name = "Notification",
 			Parent = self.container,
 			BackgroundTransparency = 1,
-			Size = UDim2.new(0, 200, 0, 60),
+			Size = UDim2.new(0, 200, 0, notificationHeight),
 			Image = "rbxassetid://5028857472",
 			ImageColor3 = themes.Background,
 			ScaleType = Enum.ScaleType.Slice,
@@ -668,23 +675,23 @@ do
 			})
 		})
 
-		utility:DraggingEnabled(notification)
-
 		notification.Title.Text = title
 		notification.Text.Text = text
 
-		const padding = 10
-		local textSize = TextService:GetTextSize(text, 12, Enum.Font.Gotham, Vector2.new(math.huge, 16))
+		const textSize = TextService:GetTextSize(text, 12, Enum.Font.Gotham, Vector2.new(math.huge, 16))
+		const fullWidth = textSize.X + 70
 
-		notification.Position = lastNotification or UDim2.new(0, padding, 1, -(notification.AbsoluteSize.Y + padding))
-		notification.Size = UDim2.new(0, 0, 0, 60)
+		notificationStack[#notificationStack + 1] = notification
 
-		utility:Tween(notification, {Size = UDim2.new(0, textSize.X + 70, 0, 60)}, 0.2)
+		notification.Position = UDim2.new(0, notificationPadding, 1, -(#notificationStack * (notificationHeight + notificationPadding)))
+		notification.Size = UDim2.new(0, 0, 0, notificationHeight)
+
+		utility:Tween(notification, {Size = UDim2.new(0, fullWidth, 0, notificationHeight)}, 0.2)
 		task.wait(0.2)
 
 		notification.ClipsDescendants = false
 		utility:Tween(notification.Flash, {
-			Size = UDim2.new(0, 0, 0, 60),
+			Size = UDim2.new(0, 0, 0, notificationHeight),
 			Position = UDim2.new(1, 0, 0, 0)
 		}, 0.2)
 
@@ -697,31 +704,32 @@ do
 			active = false
 			notification.ClipsDescendants = true
 
-			lastNotification = notification.Position
+			const stackIndex = table.find(notificationStack, notification)
+
+			if stackIndex then
+				table.remove(notificationStack, stackIndex)
+				reflowNotifications()
+			end
+
 			notification.Flash.Position = UDim2.new(0, 0, 0, 0)
 			utility:Tween(notification.Flash, {Size = UDim2.new(1, 0, 1, 0)}, 0.2)
 
 			task.wait(0.2)
 			utility:Tween(notification, {
-				Size = UDim2.new(0, 0, 0, 60),
-				Position = notification.Position + UDim2.new(0, textSize.X + 70, 0, 0)
+				Size = UDim2.new(0, 0, 0, notificationHeight),
+				Position = notification.Position + UDim2.new(0, fullWidth, 0, 0)
 			}, 0.2)
 
 			task.wait(0.2)
 			notification:Destroy()
 		end
 
-		self.activeNotification = close
-
 		notification.Accept.MouseButton1Click:Connect(function()
 			if not active then
 				return
 			end
 
-			if callback then
-				safeCall(callback, true)
-			end
-
+			safeCall(callback, true)
 			close()
 		end)
 
@@ -730,12 +738,11 @@ do
 				return
 			end
 
-			if callback then
-				safeCall(callback, false)
-			end
-
+			safeCall(callback, false)
 			close()
 		end)
+
+		task.delay(notificationLifetime, close)
 	end
 
 	function section:addButton(data)
