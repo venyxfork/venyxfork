@@ -153,7 +153,6 @@ type SliderSettings = {
 type DropdownSettings = {
 	title: string?,
 	list: {string},
-	backuplist: {string},
 	default: any?,
 	callback: (value: string) -> (),
 	Update: (self: DropdownSettings, data: DropdownUpdate) -> ()
@@ -165,7 +164,7 @@ type TextboxModule = Module<TextboxSettings>
 type KeybindModule = Module<KeybindSettings>
 type ColorPickerModule = Module<ColorPickerSettings>
 type SliderModule = Module<SliderSettings>
-type DropdownModule = Module<DropdownSettings>
+type DropdownModule = Module<DropdownSettings> & {opened: boolean}
 
 type ColorPickerEntry = {
 	tab: ImageLabel,

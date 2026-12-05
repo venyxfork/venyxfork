@@ -44,8 +44,18 @@ const mouseButtons = {
 	[Enum.UserInputType.MouseButton3] = true
 }
 
+local function isPointerStart(input)
+	return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
+end
+
+local function isPointerMove(input)
+	return input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch
+end
+
 local function safeCall(callback, ...)
-	local success, result = pcall(callback, ...)
+	local success, result = xpcall(callback, function(message)
+		return debug.traceback(tostring(message), 2)
+	end, ...)
 
 	if not success then
 		warn("[Venyx] callback error: " .. tostring(result))
@@ -64,10 +74,22 @@ end
 
 local function keyName(key)
 	if key.EnumType == Enum.KeyCode then
-		return UserInputService:GetStringForKeyCode(key)
+		const name = UserInputService:GetStringForKeyCode(key)
+
+		return if name ~= "" then name else key.Name
 	end
 
 	return key.Name
+end
+
+local function stringifyList(list)
+	const converted = {}
+
+	for i, v in list or {} do
+		converted[i] = tostring(v)
+	end
+
+	return converted
 end
 
 do
@@ -82,9 +104,9 @@ do
 
 				if theme then
 					objects[theme] = objects[theme] or {}
-					objects[theme][i] = objects[theme][i] or {}
+					objects[theme][i] = objects[theme][i] or setmetatable({}, {__mode = "k"})
 
-					objects[theme][i][#objects[theme][i] + 1] = object
+					objects[theme][i][object] = true
 				end
 			end
 		end
@@ -124,7 +146,7 @@ do
 		end
 
 		for i, value in values do
-			if tostring(value):lower():find(pattern) then
+			if tostring(value):lower():find(pattern, 1, true) then
 				new[#new + 1] = value
 			end
 		end
@@ -154,6 +176,10 @@ do
 	end
 
 	function utility:InitializeKeybind()
+		if self.keybinds then
+			return
+		end
+
 		self.keybinds = {}
 		self.ended = {}
 
@@ -174,7 +200,7 @@ do
 		end)
 
 		UserInputService.InputEnded:Connect(function(key)
-			if key.UserInputType == Enum.UserInputType.MouseButton1 then
+			if isPointerStart(key) then
 				for i, callback in self.ended do
 					safeCall(callback)
 				end
@@ -219,7 +245,7 @@ do
 		local dragInput, mousePos, framePos
 
 		frame.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			if isPointerStart(input) then
 				dragging = true
 				mousePos = input.Position
 				framePos = parent.Position
@@ -233,7 +259,7 @@ do
 		end)
 
 		frame.InputChanged:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseMovement then
+			if isPointerMove(input) then
 				dragInput = input
 			end
 		end)
@@ -265,8 +291,7 @@ do
 		local title = data.title or "Venyx"
 
 		local container = utility:Create("ScreenGui", {
-			Name = title,
-			Parent = CoreGui or player:FindFirstChildOfClass("PlayerGui")
+			Name = title
 		}, {
 			utility:Create("ImageLabel", {
 				Name = "Main",
@@ -307,7 +332,8 @@ do
 						BackgroundTransparency = 1,
 						Position = UDim2.new(0, 0, 0, 10),
 						Size = UDim2.new(1, 0, 1, -20),
-						CanvasSize = UDim2.new(0, 0, 0, 314),
+						CanvasSize = UDim2.new(0, 0, 0, 0),
+						AutomaticCanvasSize = Enum.AutomaticSize.Y,
 						ScrollBarThickness = 0
 					}, {
 						utility:Create("UIListLayout", {
@@ -343,6 +369,15 @@ do
 				})
 			})
 		})
+
+		const parented = pcall(function()
+			container.Parent = CoreGui
+		end)
+
+		if not parented then
+			container.ResetOnSpawn = false
+			container.Parent = player:WaitForChild("PlayerGui")
+		end
 
 		utility:InitializeKeybind()
 		utility:DraggingEnabled(container.Main.TopBar, container.Main)
@@ -547,9 +582,9 @@ do
 		themes[theme] = color3
 
 		for property, themedObjects in objects[theme] or {} do
-			for i, object in themedObjects do
+			for object in themedObjects do
 				if not object.Parent or (object.Name == "Button" and object.Parent.Name == "ColorPicker") then
-					themedObjects[i] = nil
+					themedObjects[object] = nil
 				else
 					object[property] = color3
 				end
@@ -802,7 +837,7 @@ do
 		function this:Update(dataOptions)
 			applyOptions(module.Options, dataOptions)
 
-			return selfSection:updateKeybind(module)
+			return section:updateButton(module)
 		end
 
 		return module
@@ -1103,7 +1138,7 @@ do
 		function this:Update(dataOptions)
 			applyOptions(module.Options, dataOptions)
 
-			return section:updateKeybind(module)
+			return selfSection:updateKeybind(module)
 		end
 
 		return module
@@ -1507,6 +1542,7 @@ do
 		end
 
 		canvas.MouseButton1Down:Connect(function()
+			canvasSize, canvasPosition = canvas.AbsoluteSize, canvas.AbsolutePosition
 			draggingCanvas = true
 
 			while draggingCanvas do
@@ -1531,6 +1567,7 @@ do
 		end)
 
 		color.MouseButton1Down:Connect(function()
+			colorSize, colorPosition = color.AbsoluteSize, color.AbsolutePosition
 			draggingColor = true
 
 			while draggingColor do
@@ -1807,8 +1844,7 @@ do
 	function section:addDropdown(data)
 		data = data or {}
 		local this = {}
-		this.list = data.list or {}
-		this.backuplist = this.list
+		this.list = stringifyList(data.list)
 		this.title = data.title or "nil title"
 		this.default = data.default
 		this.callback = data.callback or function() end
@@ -1894,15 +1930,11 @@ do
 			})
 		})
 
-		local module = {Instance = dropdown, Options = this}
+		local module = {Instance = dropdown, Options = this, opened = false}
 		self.modules[#self.modules + 1] = module
 
 		local search = dropdown.Search
 		local focused
-
-		for i, v in this.list do
-			this.list[i] = tostring(v)
-		end
 
 		search.Button.MouseButton1Click:Connect(function()
 			if search.Button.Rotation == 0 then
@@ -1930,10 +1962,9 @@ do
 		search.TextBox:GetPropertyChangedSignal("Text"):Connect(function()
 			if focused then
 				local sorted = utility:Sort(search.TextBox.Text, this.list)
-				local list = #sorted ~= 0 and sorted
 
 				this.title = nil
-				self:updateDropdown(module, {update = list})
+				self:updateDropdown(module, {update = sorted})
 			end
 		end)
 
@@ -1942,12 +1973,10 @@ do
 		end)
 
 		function this:Update(dataOptions)
-			dataOptions = dataOptions or {}
+			dataOptions = table.clone(dataOptions or {})
 
 			if dataOptions.list then
-				for a, x in dataOptions.list do
-					dataOptions.list[a] = tostring(x)
-				end
+				dataOptions.list = stringifyList(dataOptions.list)
 			end
 
 			applyOptions(module.Options, dataOptions)
@@ -2228,7 +2257,7 @@ do
 
 		local function round(what, precision)
 			if precision == 0 then
-				return math.floor(what)
+				return math.floor(what + 0.5)
 			elseif precision == -1 then
 				return what
 			else
@@ -2317,14 +2346,13 @@ do
 
 		local frame = dropdown.List.Frame
 
-		const isOpen = dropdown.Size.Y.Offset > 30
 		const openHeight = if entries == 0 then 30 else math.clamp(entries, 0, 3) * 34 + 38
-		const targetHeight = if entries == 0 then 30 else openHeight
 
 		if not aOptions.noOpen then
+			module.opened = openHeight > 30
 			utility:Tween(dropdown, {Size = UDim2.new(1, 0, 0, openHeight)}, 0.3)
 			utility:Tween(dropdown.Search.Button, {Rotation = not aOptions.update and 180 or 0}, 0.3)
-		elseif dropdown.Search.Button.Rotation ~= 0 or dropdown.Size.Y.Offset > 30 then
+		elseif module.opened then
 			utility:Tween(dropdown, {Size = UDim2.new(1, 0, 0, openHeight)}, 0.3)
 		end
 
