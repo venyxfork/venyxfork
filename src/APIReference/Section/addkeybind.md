@@ -11,13 +11,13 @@ BindKey is either an `Enum.KeyCode` or an `Enum.UserInputType`.
 * table `options` (optional)
 > A table that configures the new keybind
 
-| Field                | Type                      | Default Value          | Description                                                                         |
-| -------------------- | ------------------------- | ---------------------- | ----------------------------------------------------------------------------------- |
-| `title`              | `string`                  | `nil text`             | The title of the keybind                                                            |
-| `key`                | `BindKey (see above)`     | `Enum.KeyCode.Unknown` | The bounded key to the keybind                                                      |
-| `gameProcessedEvent` | `boolean`                 |                        | The `gameProcessedEvent` setting of the keybind (see `UserInputService.InputBegan`) |
-| `callback`           | `function`                |                        | Called when key is pressed                                                          |
-| `changedCallback`    | `function(<BindKey> key)` |                        | Called when keybind is changed                                                      |
+| Field                | Type                      | Default Value          | Description                                                                                                      |
+| -------------------- | ------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `title`              | `string`                  | `nil text`             | The title of the keybind                                                                                         |
+| `key`                | `BindKey (see above)`     | `Enum.KeyCode.Unknown` | The bounded key to the keybind                                                                                   |
+| `gameProcessedEvent` | `boolean`                 | `false`                | The keybind only fires when the `gameProcessedEvent` value from `UserInputService.InputBegan` matches this value |
+| `callback`           | `function`                |                        | Called when key is pressed                                                                                       |
+| `changedCallback`    | `function(<BindKey> key)` |                        | Called when keybind is changed                                                                                   |
 
 ## Returns
 * `table`
@@ -28,11 +28,11 @@ BindKey is either an `Enum.KeyCode` or an `Enum.UserInputType`.
 | `Options`  | `table`    | See below                    |
 
 ## Options
-| Field                            | Type                      | Default Value          | Description                                                                         |
-| -------------------------------- | ------------------------- | ---------------------- | ----------------------------------------------------------------------------------- |
-| `title`                          | `string`                  | `nil text`             | The title of the keybind                                                            |
-| `key`                            | `BindKey (see above)`     | `Enum.KeyCode.Unknown` | The bounded key to the keybind                                                      |
-| `gameProcessedEvent`             | `boolean`                 |                        | The `gameProcessedEvent` setting of the keybind (see `UserInputService.InputBegan`) |
-| `callback`                       | `function`                |                        | Called when key is pressed                                                          |
-| `changedCallback`                | `function(<BindKey> key)` |                        | Called when keybind is changed                                                      |
-| `<nil> :Update(<table> Options)` | `method`                  |                        | Update any of the options present in this table                                     |
+| Field                            | Type                      | Default Value          | Description                                                                                                      |
+| -------------------------------- | ------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `title`                          | `string`                  | `nil text`             | The title of the keybind                                                                                         |
+| `key`                            | `BindKey (see above)`     | `Enum.KeyCode.Unknown` | The bounded key to the keybind                                                                                   |
+| `gameProcessedEvent`             | `boolean`                 | `false`                | The keybind only fires when the `gameProcessedEvent` value from `UserInputService.InputBegan` matches this value |
+| `callback`                       | `function`                |                        | Called when key is pressed                                                                                       |
+| `changedCallback`                | `function(<BindKey> key)` |                        | Called when keybind is changed                                                                                   |
+| `<nil> :Update(<table> Options)` | `method`                  |                        | Update any of the options present in this table                                                                  |

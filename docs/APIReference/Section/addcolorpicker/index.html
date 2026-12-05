@@ -1372,8 +1372,8 @@ Creates a color picker.</p>
 <tr>
 <td><code>title</code></td>
 <td><code>string</code></td>
-<td><code>nil text</code></td>
-<td>The title of the color picker</td>
+<td></td>
+<td>The title of the color picker (required)</td>
 </tr>
 <tr>
 <td><code>default</code></td>
@@ -1428,8 +1428,8 @@ Creates a color picker.</p>
 <tr>
 <td><code>title</code></td>
 <td><code>string</code></td>
-<td><code>nil text</code></td>
-<td>The title of the color picker</td>
+<td></td>
+<td>The title of the color picker (required)</td>
 </tr>
 <tr>
 <td><code>default</code></td>
@@ -1453,7 +1453,7 @@ Creates a color picker.</p>
 <td><code>&lt;nil&gt; :Update(&lt;table&gt; Options)</code></td>
 <td><code>method</code></td>
 <td></td>
-<td>Update any of <code>title</code>, <code>default</code> (a <code>Color3</code> or a table of numbers) or <code>callback</code></td>
+<td>Update any of <code>title</code>, <code>default</code> (a <code>Color3</code> or a <code>{hue, saturation, brightness}</code> table with values from 0 to 1) or <code>callback</code></td>
 </tr>
 </tbody>
 </table>

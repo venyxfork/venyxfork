@@ -2,11 +2,11 @@
 ```
 <table> Section:getModule(<string or Instance> info)
 ```
-Gets a UI element that was added to the section.
+Gets a UI element that was added to the section. Throws an error if no UI element matches.
 
 ## Parameters
 * string or Instance `info`
-> The Instance of the UI element, or its title
+> The Instance of the UI element, or its title text
 
 ## Returns
 * `table`

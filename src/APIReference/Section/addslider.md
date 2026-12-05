@@ -8,14 +8,14 @@ Creates a slider.
 * table `options` (optional)
 > A table that configures the new slider
 
-| Field       | Type                       | Default Value | Description                       |
-| ----------- | -------------------------- | ------------- | --------------------------------- |
-| `title`     | `string`                   | `nil text`    | The title of the slider           |
-| `min`       | `number`                   | `0`           | The minimum value of the slider   |
-| `max`       | `number`                   | `100`         | The maximum value of the slider   |
-| `default`   | `number`                   | `Options.min` | The inital value of the slider    |
-| `precision` | `number`                   |               | The precision of the slider value |
-| `callback`  | `function(<number> value)` |               | Called when slider changed        |
+| Field       | Type                       | Default Value | Description                                                                            |
+| ----------- | -------------------------- | ------------- | -------------------------------------------------------------------------------------- |
+| `title`     | `string`                   |               | The title of the slider (required)                                                     |
+| `min`       | `number`                   | `0`           | The minimum value of the slider                                                        |
+| `max`       | `number`                   | `100`         | The maximum value of the slider                                                        |
+| `default`   | `number`                   | `Options.min` | The inital value of the slider                                                         |
+| `precision` | `number`                   | `0`           | The number of decimal places to round to (`0` for whole numbers, `-1` for no rounding) |
+| `callback`  | `function(<number> value)` |               | Called when slider changed                                                             |
 
 ## Returns
 * `table`
@@ -26,13 +26,13 @@ Creates a slider.
 | `Options`  | `table`    | See below                    |
 
 ## Options
-| Field                            | Type                       | Default Value     | Description                                                                        |
-| -------------------------------- | -------------------------- | ----------------- | ---------------------------------------------------------------------------------- |
-| `title`                          | `string`                   | `nil text`        | The title of the slider                                                            |
-| `min`                            | `number`                   | `0`               | The minimum value of the slider                                                    |
-| `max`                            | `number`                   | `100`             | The maximum value of the slider                                                    |
-| `default`                        | `number`                   | `Options.min`     | The inital value of the slider                                                     |
-| `precision`                      | `number`                   |                   | The precision of the slider value                                                  |
-| `value`                          | `number`                   | `Options.default` | The current value of the slider                                                    |
-| `callback`                       | `function(<number> value)` |                   | Called when slider changed                                                         |
-| `<nil> :Update(<table> Options)` | `method`                   |                   | Update any of `title`, `min`, `max`, `default`, `precision`, `value` or `callback` |
+| Field                            | Type                       | Default Value     | Description                                                                            |
+| -------------------------------- | -------------------------- | ----------------- | -------------------------------------------------------------------------------------- |
+| `title`                          | `string`                   |                   | The title of the slider (required)                                                     |
+| `min`                            | `number`                   | `0`               | The minimum value of the slider                                                        |
+| `max`                            | `number`                   | `100`             | The maximum value of the slider                                                        |
+| `default`                        | `number`                   | `Options.min`     | The inital value of the slider                                                         |
+| `precision`                      | `number`                   | `0`               | The number of decimal places to round to (`0` for whole numbers, `-1` for no rounding) |
+| `value`                          | `number`                   | `Options.default` | The current value of the slider                                                        |
+| `callback`                       | `function(<number> value)` |                   | Called when slider changed                                                             |
+| `<nil> :Update(<table> Options)` | `method`                   |                   | Update any of `title`, `min`, `max`, `default`, `precision`, `value` or `callback`     |
