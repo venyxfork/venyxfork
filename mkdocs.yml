@@ -16,6 +16,7 @@ nav:
             - Select Page: ./APIReference/UI/selectpage.md
             - Notify: ./APIReference/UI/notify.md
             - Set Theme: ./APIReference/UI/settheme.md
+            - Set Title: ./APIReference/UI/settitle.md
             - Toggle: ./APIReference/UI/toggle.md
         - Page:
             - Index: ./APIReference/Page/index.md
@@ -30,6 +31,7 @@ nav:
             - Add Color Picker: ./APIReference/Section/addcolorpicker.md
             - Add Slider: ./APIReference/Section/addslider.md
             - Add Dropdown: ./APIReference/Section/adddropdown.md
+            - Get Module: ./APIReference/Section/getmodule.md
             - Resize: ./APIReference/Section/resize.md
 theme:
     name: material
