@@ -5,7 +5,7 @@
 Creates a Page.
 
 ## Parameters
-* table `options`
+* table `options` (optional)
 > A table that configures the new Page
 
 | Field   | Type     | Default Value | Description                     |

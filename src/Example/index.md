@@ -3,13 +3,13 @@
 Here's an example which showcases all of the available UI elements:
 ```lua
 -- // Initialising the UI
-local Venyx = loadstring(game:HttpGet("https://raw.githubusercontent.com/Stefanuk12/Venyx-UI-Library/main/source2.lua"))()
-local UI = Venyx.new({
+const Venyx = loadstring(game:HttpGet("https://raw.githubusercontent.com/venyxfork/venyxfork/refs/heads/main/source.luau"))()
+const UI = Venyx.new({
     title = "Venyx"
 })
 
 -- // Themes
-local Themes = {
+const Themes = {
     Background = Color3.fromRGB(24, 24, 24),
     Glow = Color3.fromRGB(0, 0, 0),
     Accent = Color3.fromRGB(10, 10, 10),
@@ -19,16 +19,16 @@ local Themes = {
 }
 
 -- // Test Page
-local Test = UI:addPage({
+const Test = UI:addPage({
     title = "Test",
     icon = 5012544693
 })
 
 -- // Sections for Test Page
-local SectionA = Test:addSection({
+const SectionA = Test:addSection({
     title = "Section A"
 })
-local SectionB = Test:addSection({
+const SectionB = Test:addSection({
     title = "Section B"
 })
 
@@ -94,7 +94,7 @@ SectionB:addSlider({
     end
 })
 
-local dropdownContent = {"Hello", "World", "Hello World", "Word", 1, 2, 3} -- // To save me from keep on doing this
+const dropdownContent = {"Hello", "World", "Hello World", "Word", 1, 2, 3} -- // To save me from keep on doing this
 SectionB:addDropdown({
     title = "Dropdown",
     list = dropdownContent
@@ -113,18 +113,18 @@ SectionB:addButton({
 })
 
 -- // Color Theme Customisation Page
-local Theme = UI:addPage({
+const Theme = UI:addPage({
     title = "Theme",
     icon = 5012544693
 })
 
 -- // Section for the Color Theme Customisation Page
-local Colors = Theme:addSection({
+const Colors = Theme:addSection({
     title = "Colors"
 })
 
 -- // Adding a color picker for each type of theme customisable
-for theme, color in pairs(Themes) do
+for theme, color in next, Themes do
     Colors:addColorPicker({
         title = theme,
         default = color,

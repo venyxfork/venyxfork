@@ -1,4 +1,4 @@
-# UI:SelectPage
+# UI:toggle
 ```
 <nil> UI:toggle()
 ```

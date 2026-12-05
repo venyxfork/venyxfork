@@ -5,16 +5,15 @@
 Creates a dropdown.
 
 ## Parameters
-* table `options`
+* table `options` (optional)
 > A table that configures the new dropdown
 
-| Field        | Type       | Default Value  | Description                                |
-| ------------ | ---------- | -------------- | ------------------------------------------ |
-| `title`      | `string`   | `nil text`     | The title of the dropdown                  |
-| `default`    | `string`   |                | The default value of thing selected        |
-| `list`       | `table`    | `{}`           | The inital value of the dropdown           |
-| `backuplist` | `table`    | `Options.list` | The backup list when everything is removed |
-| `callback`   | `function` |                | Called when clicked                        |
+| Field      | Type                       | Default Value | Description                         |
+| ---------- | -------------------------- | ------------- | ----------------------------------- |
+| `title`    | `string`                   | `nil text`    | The title of the dropdown           |
+| `default`  | `any`                      |               | The default value of thing selected |
+| `list`     | `{any}`                    | `{}`          | The inital value of the dropdown    |
+| `callback` | `function(<string> value)` |               | Called when clicked                 |
 
 ## Returns
 * `table`
@@ -25,11 +24,10 @@ Creates a dropdown.
 | `Options`  | `table`    | See below                    |
 
 ## Options
-| Field                            | Type       | Default Value  | Description                                     |
-| -------------------------------- | ---------- | -------------- | ----------------------------------------------- |
-| `title`                          | `string`   | `nil text`     | The title of the dropdown                       |
-| `default`                        | `string`   |                | The default value of thing selected             |
-| `list`                           | `table`    | `{}`           | The inital value of the dropdown                |
-| `backuplist`                     | `table`    | `Options.list` | The backup list when everything is removed      |
-| `callback`                       | `function` |                | Called when clicked                             |
-| `<?> :Update(<table> Options)`   | `method`   |                | Update any of the options present in this table |
+| Field                            | Type                       | Default Value | Description                                 |
+| -------------------------------- | -------------------------- | ------------- | ------------------------------------------- |
+| `title`                          | `string`                   | `nil text`    | The title of the dropdown                   |
+| `default`                        | `any`                      |               | The default value of thing selected         |
+| `list`                           | `{string}`                 | `{}`          | The inital value of the dropdown            |
+| `callback`                       | `function(<string> value)` |               | Called when clicked                         |
+| `<nil> :Update(<table> Options)` | `method`                   |               | Update any of `title`, `list` or `callback` |

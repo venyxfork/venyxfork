@@ -5,14 +5,14 @@
 Creates a toggle.
 
 ## Parameters
-* table `options`
+* table `options` (optional)
 > A table that configures the new toggle
 
-| Field      | Type       | Default Value  | Description                    |
-| ---------- | ---------- | -------------- | ------------------------------ |
-| `title`    | `string`   | `nil text`     | The title of the button        |
-| `toggled`  | `boolean`  | `false`        | The inital value of the toggle |
-| `callback` | `function` |                | Called when clicked            |
+| Field      | Type                          | Default Value | Description                    |
+| ---------- | ----------------------------- | ------------- | ------------------------------ |
+| `title`    | `string`                      | `nil text`    | The title of the toggle        |
+| `default`  | `boolean`                     | `false`       | The inital value of the toggle |
+| `callback` | `function(<boolean> toggled)` |               | Called when clicked            |
 
 ## Returns
 * `table`
@@ -23,9 +23,9 @@ Creates a toggle.
 | `Options`  | `table`    | See below                    |
 
 ## Options
-| Field                          | Type       | Default Value  | Description                                     |
-| ------------------------------ | ---------- | -------------- | ----------------------------------------------- |
-| `title`                        | `string`   | `nil text`     | The title of the button                         |
-| `toggled`                      | `boolean`  | `false`        | The inital value of the toggle                  |
-| `callback`                     | `function` |                | Called when clicked                             |
-| `<?> :Update(<table> Options)` | `method`   |                | Update any of the options present in this table |
+| Field                            | Type                          | Default Value | Description                                    |
+| -------------------------------- | ----------------------------- | ------------- | ---------------------------------------------- |
+| `title`                          | `string`                      | `nil text`    | The title of the toggle                        |
+| `toggled`                        | `boolean`                     | `false`       | The current value of the toggle                |
+| `callback`                       | `function(<boolean> toggled)` |               | Called when clicked                            |
+| `<nil> :Update(<table> Options)` | `method`                      |               | Update any of `title`, `toggled` or `callback` |

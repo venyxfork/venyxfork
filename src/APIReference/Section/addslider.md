@@ -5,17 +5,17 @@
 Creates a slider.
 
 ## Parameters
-* table `options`
+* table `options` (optional)
 > A table that configures the new slider
 
-| Field      | Type       | Default Value     |  Description                     |
-| ---------- | ---------- | ----------------- | -------------------------------- |
-| `title`    | `string`   | `nil text`        | The title of the slider          |
-| `min`      | `number`   | `0`               | The minimum value of the slider  |
-| `default`  | `number`   | `Options.min`     | The inital value of the slider   |
-| `max`      | `number`   | `100`             | The maximum value of the slider  |
-| `value`    | `number`   | `Options.default` | The current value of the slider  |
-| `callback` | `function` |                   | Called when slider changed       |
+| Field       | Type                       | Default Value | Description                       |
+| ----------- | -------------------------- | ------------- | --------------------------------- |
+| `title`     | `string`                   | `nil text`    | The title of the slider           |
+| `min`       | `number`                   | `0`           | The minimum value of the slider   |
+| `max`       | `number`                   | `100`         | The maximum value of the slider   |
+| `default`   | `number`                   | `Options.min` | The inital value of the slider    |
+| `precision` | `number`                   |               | The precision of the slider value |
+| `callback`  | `function(<number> value)` |               | Called when slider changed        |
 
 ## Returns
 * `table`
@@ -26,12 +26,13 @@ Creates a slider.
 | `Options`  | `table`    | See below                    |
 
 ## Options
-| Field                          | Type       | Default Value     |  Description                                    |
-| ------------------------------ | ---------- | ----------------- | ----------------------------------------------- |
-| `title`                        | `string`   | `nil text`        | The title of the slider                         |
-| `min`                          | `number`   | `0`               | The minimum value of the slider                 |
-| `default`                      | `number`   | `Options.min`     | The inital value of the slider                  |
-| `max`                          | `number`   | `100`             | The maximum value of the slider                 |
-| `value`                        | `number`   | `Options.default` | The current value of the slider                 |
-| `callback`                     | `function` |                   | Called when slider changed                      |
-| `<?> :Update(<table> Options)` | `method`   |                   | Update any of the options present in this table |
+| Field                            | Type                       | Default Value     | Description                                                                        |
+| -------------------------------- | -------------------------- | ----------------- | ---------------------------------------------------------------------------------- |
+| `title`                          | `string`                   | `nil text`        | The title of the slider                                                            |
+| `min`                            | `number`                   | `0`               | The minimum value of the slider                                                    |
+| `max`                            | `number`                   | `100`             | The maximum value of the slider                                                    |
+| `default`                        | `number`                   | `Options.min`     | The inital value of the slider                                                     |
+| `precision`                      | `number`                   |                   | The precision of the slider value                                                  |
+| `value`                          | `number`                   | `Options.default` | The current value of the slider                                                    |
+| `callback`                       | `function(<number> value)` |                   | Called when slider changed                                                         |
+| `<nil> :Update(<table> Options)` | `method`                   |                   | Update any of `title`, `min`, `max`, `default`, `precision`, `value` or `callback` |

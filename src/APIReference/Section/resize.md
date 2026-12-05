@@ -1,16 +1,12 @@
 # Section:Resize
 ```
-<nil> Section:Resize(<table> options)
+<nil> Section:Resize(<boolean> smooth)
 ```
-Resizes page based on contents AbsoluteSize (automatic).
+Resizes section based on contents AbsoluteSize (automatic).
 
 ## Parameters
-* table `options`
-> A table that configures the resizing
-
-| Field    | Type      | Default Value | Description        |
-| -------- | --------- | ------------- | ------------------ |
-| `smooth` | `boolean` |               | Resizes with tween |
+* boolean `smooth` (optional)
+> Resizes with tween
 
 ## Returns
 * nil

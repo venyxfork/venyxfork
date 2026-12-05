@@ -5,7 +5,7 @@
 Initialises the UI window.
 
 ## Parameters
-* `table` **options**
+* `table` **options** (optional)
 > A table that configures the new UI
 
 | Field   | Type     | Default Value | Description                |

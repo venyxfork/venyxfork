@@ -1,16 +1,12 @@
 # Page:Resize
 ```
-<nil> Page:Resize(<table> options)
+<nil> Page:Resize(<boolean> scroll)
 ```
 Resizes page based on contents AbsoluteSize (automatic).
 
 ## Parameters
-* table `options`
-> A table that configures the resizing
-
-| Field    | Type      | Default Value | Description                    |
-| -------- | --------- | ------------- | ------------------------------ |
-| `scroll` | `boolean` |               | Scroll to last canvas position |
+* boolean `scroll` (optional)
+> Scroll to last canvas position
 
 ## Returns
 * nil

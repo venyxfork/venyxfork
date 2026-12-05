@@ -8,4 +8,5 @@ A section can contain UI elements. A `Section` object has the following methods:
 * `Section:addColorPicker`
 * `Section:addSlider`
 * `Section:addDropdown`
+* `Section:getModule`
 * `Section:Resize`

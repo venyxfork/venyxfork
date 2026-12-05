@@ -20,10 +20,10 @@ Theme Type is a string, you may choose from this table:
 * table `options`
 > A table that configures the theme
 
-| Field      | Type                    | Default Value | Description                     |
-| ---------- | ----------------------- | ------------- | ------------------------------- |
-| `theme`    | `ThemeType (see above)` |               | The page you want to select     |
-| `color`    | `Color3`                |               | Whether to show the page or not |
+| Field    | Type                    | Default Value | Description                         |
+| -------- | ----------------------- | ------------- | ----------------------------------- |
+| `theme`  | `ThemeType (see above)` |               | The theme element to change         |
+| `color3` | `Color3`                |               | The new color of that theme element |
 
 ## Returns
 * nil

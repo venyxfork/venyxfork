@@ -5,14 +5,14 @@
 Creates a text box.
 
 ## Parameters
-* table `options`
+* table `options` (optional)
 > A table that configures the new text box
 
-| Field      | Type       | Default Value  | Description                      |
-| ---------- | ---------- | -------------- | -------------------------------- |
-| `title`    | `string`   | `nil text`     | The title of the text box        |
-| `default`  | `boolean`  | `nil text`     | The inital value of the text box |
-| `callback` | `function` |                | Called when clicked              |
+| Field      | Type                                           | Default Value | Description                                                 |
+| ---------- | ---------------------------------------------- | ------------- | ----------------------------------------------------------- |
+| `title`    | `string`                                       | `nil text`    | The title of the text box                                   |
+| `default`  | `string`                                       | `nil text`    | The inital value of the text box                            |
+| `callback` | `function(<string> text, <boolean> focusLost)` |               | Called with the text box content and whether focus was lost |
 
 ## Returns
 * `table`
@@ -23,9 +23,9 @@ Creates a text box.
 | `Options`  | `table`    | See below                    |
 
 ## Options
-| Field                          | Type       | Default Value  | Description                                     |
-| ------------------------------ | ---------- | -------------- | ----------------------------------------------- |
-| `title`                        | `string`   | `nil text`     | The title of the text box                       |
-| `default`                      | `boolean`  | `nil text`     | The inital value of the text box                |
-| `callback`                     | `function` |                | Called when clicked                             |
-| `<?> :Update(<table> Options)` | `method`   |                | Update any of the options present in this table |
+| Field                            | Type                                           | Default Value | Description                                                 |
+| -------------------------------- | ---------------------------------------------- | ------------- | ----------------------------------------------------------- |
+| `title`                          | `string`                                       | `nil text`    | The title of the text box                                   |
+| `default`                        | `string`                                       | `nil text`    | The inital value of the text box                            |
+| `callback`                       | `function(<string> text, <boolean> focusLost)` |               | Called with the text box content and whether focus was lost |
+| `<nil> :Update(<table> Options)` | `method`                                       |               | Update any of the options present in this table             |

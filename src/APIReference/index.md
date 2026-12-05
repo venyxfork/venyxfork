@@ -4,3 +4,5 @@ Under this section, you will find all of the functions you will need to use Veny
 ```
 <return type> Function(<type> argument_name)
 ```
+
+Parameters marked `(optional)` can be left out.

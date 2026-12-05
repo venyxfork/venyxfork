@@ -5,7 +5,7 @@
 Creates a Section.
 
 ## Parameters
-* table `options`
+* table `options` (optional)
 > A table that configures the new Section
 
 | Field   | Type     | Default Value | Description              |

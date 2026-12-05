@@ -4,18 +4,20 @@
 
 Load the library from the Github repo using `loadstring` and `game:HttpGet`
 
-```lua
-local Venyx = loadstring(game:HttpGet("https://raw.githubusercontent.com/Stefanuk12/Venyx-UI-Library/main/source.lua"))()
+```luau
+const Venyx = loadstring(game:HttpGet("https://raw.githubusercontent.com/venyxfork/venyxfork/refs/heads/main/source.luau"))()
 ```
 
 ## Creating a new UI
 
 Create a new UI using the `Venyx.new` function:
 
-```lua
-local Venyx = loadstring(game:HttpGet("https://raw.githubusercontent.com/Stefanuk12/Venyx-UI-Library/main/source.lua"))()
+```luau
+const Venyx = loadstring(game:HttpGet("https://raw.githubusercontent.com/venyxfork/venyxfork/refs/heads/main/source.luau"))()
 
-local UI = Venyx.new("Getting Started")
+const UI = Venyx.new({
+    title = "Getting Started"
+})
 ```
 
 !!! Tip
@@ -24,28 +26,38 @@ local UI = Venyx.new("Getting Started")
 
 A page allows you add sections to a new UI. Create a page using the `UI:addPage` function:
 
-```lua
-local Venyx = loadstring(game:HttpGet("https://raw.githubusercontent.com/Stefanuk12/Venyx-UI-Library/main/source.lua"))()
+```luau
+const Venyx = loadstring(game:HttpGet("https://raw.githubusercontent.com/venyxfork/venyxfork/refs/heads/main/source.luau"))()
 
-local UI = Venyx.new("Getting Started")
+const UI = Venyx.new({
+    title = "Getting Started"
+})
 
-local Page = UI:addPage("Main")
+const Page = UI:addPage({
+    title = "Main"
+})
 ```
 
 !!! Tip
     Store the result of `UI:addPage()` in a variable so you can add sections to it later
 ## Creating a Section
 
-Then a section allows you to add UI elements to the section. Create a new section using the `UI:addSection` function:
+Then a section allows you to add UI elements to the section. Create a new section using the `Page:addSection` function:
 
-```lua
-local Venyx = loadstring(game:HttpGet("https://raw.githubusercontent.com/Stefanuk12/Venyx-UI-Library/main/source.lua"))()
+```luau
+const Venyx = loadstring(game:HttpGet("https://raw.githubusercontent.com/venyxfork/venyxfork/refs/heads/main/source.luau"))()
 
-local UI = Venyx.new("Getting Started")
+const UI = Venyx.new({
+    title = "Getting Started"
+})
 
-local Page = UI:addPage("Main")
+const Page = UI:addPage({
+    title = "Main"
+})
 
-local Section = Page:addSection("Section")
+const Section = Page:addSection({
+    title = "Section"
+})
 ```
 
 !!! Tip
@@ -53,14 +65,20 @@ local Section = Page:addSection("Section")
 ## Creating UI Elements
 Now we can add UI elements by calling their corresponding methods. For example, if we want to add a button to the UI, we can call `Section:addButton`:
 
-```lua
-local Venyx = loadstring(game:HttpGet("https://raw.githubusercontent.com/Stefanuk12/Venyx-UI-Library/main/source.lua"))()
+```luau
+const Venyx = loadstring(game:HttpGet("https://raw.githubusercontent.com/venyxfork/venyxfork/refs/heads/main/source.luau"))()
 
-local UI = Venyx.new("Getting Started")
+const UI = Venyx.new({
+    title = "Getting Started"
+})
 
-local Page = UI:addPage("Main")
+const Page = UI:addPage({
+    title = "Main"
+})
 
-local Section = Page:addSection("Section")
+const Section = Page:addSection({
+    title = "Section"
+})
 
 Section:addButton({
     title = "Click Me!",
