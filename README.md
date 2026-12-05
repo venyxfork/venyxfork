@@ -1,7 +1,7 @@
 # Venyx UI Library (But It's Forked Now)
 
 ## Documentation
-[Go to the documentation here, sure do hope it's still accurate!](https://stefanuk12.github.io/Venyx-UI-Library/)
+[Documentation](https://venyxfork.github.io/venyxfork/)
 
 ## Features
 - Sleek, simple, and animated design

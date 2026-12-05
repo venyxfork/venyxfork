@@ -802,7 +802,7 @@ do
 		function this:Update(dataOptions)
 			applyOptions(module.Options, dataOptions)
 
-			return section:updateButton(module)
+			return selfSection:updateKeybind(module)
 		end
 
 		return module
@@ -999,6 +999,7 @@ do
 
 	function section:addKeybind(data)
 		data = data or {}
+		const selfSection = self
 		local this = {}
 		this.title = data.title or "nil text"
 		this.key = data.key or unknownKey
