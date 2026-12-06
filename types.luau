@@ -2,7 +2,7 @@ type Theme = "Background" | "Glow" | "Accent" | "LightContrast" | "DarkContrast"
 type BindKey = Enum.KeyCode | Enum.UserInputType
 
 type WindowOptions = {title: string?}
-type PageOptions = {title: string?, icon: number?}
+type PageOptions = {title: string?, icon: (number | string)?}
 type SectionOptions = {title: string?}
 type SelectPageOptions = {page: Page, toggle: boolean?}
 type ThemeOptions = {theme: Theme, color3: Color3}
@@ -49,7 +49,7 @@ type KeybindUpdate = {
 
 type ColorPickerOptions = {
 	title: string,
-	default: Color3?,
+	default: (Color3 | {number})?,
 	callback: ((color3: Color3) -> ())?
 }
 
@@ -88,6 +88,7 @@ type DropdownOptions = {
 type DropdownUpdate = {
 	title: string?,
 	list: {any}?,
+	default: any?,
 	callback: ((value: string) -> ())?
 }
 
@@ -164,10 +165,15 @@ type TextboxModule = Module<TextboxSettings>
 type KeybindModule = Module<KeybindSettings>
 type ColorPickerModule = Module<ColorPickerSettings>
 type SliderModule = Module<SliderSettings>
-type DropdownModule = Module<DropdownSettings> & {opened: boolean}
+type DropdownModule = Module<DropdownSettings> & {
+	opened: boolean,
+	entryButtons: {ImageButton},
+	entryValues: {string}
+}
 
 type ColorPickerEntry = {
 	tab: ImageLabel,
+	inputs: {R: TextBox, G: TextBox, B: TextBox},
 	callback: (prop: string, value: number) -> ()
 }
 
@@ -179,6 +185,7 @@ type KeybindEntry = {
 type Section = {
 	page: Page,
 	container: Frame,
+	layout: UIListLayout,
 	modules: {Module<any>},
 	colorpickers: {[ImageButton]: ColorPickerEntry},
 	binds: {[ImageButton]: KeybindEntry},
@@ -196,7 +203,7 @@ type Section = {
 	updateTextbox: (self: Section, module: TextboxModule) -> (),
 	updateKeybind: (self: Section, module: KeybindModule) -> (),
 	updateColorPicker: (self: Section, module: ColorPickerModule) -> (),
-	updateSlider: (self: Section, module: SliderModule, typedValue: number?) -> number,
+	updateSlider: (self: Section, module: SliderModule, typedValue: number?, instant: boolean?) -> number,
 	updateDropdown: (self: Section, module: DropdownModule, options: DropdownRefresh?) -> (),
 	Resize: (self: Section, smooth: boolean?) -> ()
 }
@@ -205,6 +212,7 @@ type Page = {
 	library: Library,
 	container: ScrollingFrame,
 	button: TextButton,
+	layout: UIListLayout,
 	sections: {Section},
 	lastPosition: number?,
 	addSection: (self: Page, data: SectionOptions?) -> Section,

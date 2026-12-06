@@ -5,7 +5,6 @@ const Players = cloneref(game:GetService("Players")) :: Players
 const UserInputService = cloneref(game:GetService("UserInputService")) :: UserInputService
 const RunService = cloneref(game:GetService("RunService")) :: RunService
 const TweenService = cloneref(game:GetService("TweenService")) :: TweenService
-const TextService = cloneref(game:GetService("TextService")) :: TextService
 const CoreGui = cloneref(game:GetService("CoreGui")) :: CoreGui
 
 const player = Players.LocalPlayer
@@ -52,10 +51,12 @@ local function isPointerMove(input)
 	return input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch
 end
 
+local function traceHandler(message)
+	return debug.traceback(tostring(message), 2)
+end
+
 local function safeCall(callback, ...)
-	local success, result = xpcall(callback, function(message)
-		return debug.traceback(tostring(message), 2)
-	end, ...)
+	local success, result = xpcall(callback, traceHandler, ...)
 
 	if not success then
 		warn("[Venyx] callback error: " .. tostring(result))
@@ -95,8 +96,14 @@ end
 do
 	function utility:Create(instance, properties, children)
 		local object = Instance.new(instance)
+		local parent
 
 		for i, v in properties or {} do
+			if i == "Parent" then
+				parent = v
+				continue
+			end
+
 			object[i] = v
 
 			if typeof(v) == "Color3" then
@@ -104,9 +111,9 @@ do
 
 				if theme then
 					objects[theme] = objects[theme] or {}
-					objects[theme][i] = objects[theme][i] or setmetatable({}, {__mode = "k"})
+					objects[theme][i] = objects[theme][i] or {}
 
-					objects[theme][i][object] = true
+					table.insert(objects[theme][i], object)
 				end
 			end
 		end
@@ -114,6 +121,8 @@ do
 		for i, module in children or {} do
 			module.Parent = object
 		end
+
+		object.Parent = parent
 
 		return object
 	end
@@ -123,7 +132,7 @@ do
 	end
 
 	function utility:Wait()
-		RunService.RenderStepped:Wait()
+		RunService.PreRender:Wait()
 		return true
 	end
 
@@ -155,14 +164,18 @@ do
 	end
 
 	function utility:Pop(object, shrink)
-		local clone = object:Clone()
+		const clone = Instance.new("ImageLabel")
 
+		clone.BackgroundTransparency = 1
 		clone.AnchorPoint = Vector2.new(0.5, 0.5)
-		clone.Size = clone.Size - UDim2.new(0, shrink, 0, shrink)
+		clone.Image = object.Image
+		clone.ImageColor3 = object.ImageColor3
+		clone.ScaleType = object.ScaleType
+		clone.SliceCenter = object.SliceCenter
+		clone.ZIndex = object.ZIndex
+		clone.Size = object.Size - UDim2.new(0, shrink, 0, shrink)
 		clone.Position = UDim2.new(0.5, 0, 0.5, 0)
-
 		clone.Parent = object
-		clone:ClearAllChildren()
 
 		object.ImageTransparency = 1
 		utility:Tween(clone, {Size = object.Size}, 0.2)
@@ -181,7 +194,6 @@ do
 		end
 
 		self.keybinds = {}
-		self.ended = {}
 
 		UserInputService.InputBegan:Connect(function(key, gameProcessedEvent)
 			local binds = self.keybinds[key.KeyCode]
@@ -195,14 +207,6 @@ do
 					if bind.gameProcessedEvent == gameProcessedEvent then
 						safeCall(bind.callback)
 					end
-				end
-			end
-		end)
-
-		UserInputService.InputEnded:Connect(function(key)
-			if isPointerStart(key) then
-				for i, callback in self.ended do
-					safeCall(callback)
 				end
 			end
 		end)
@@ -272,8 +276,26 @@ do
 		end)
 	end
 
-	function utility:DraggingEnded(callback)
-		self.ended[#self.ended + 1] = callback
+	function utility:Drag(step)
+		local active = true
+
+		const connection = UserInputService.InputEnded:Connect(function(input)
+			if isPointerStart(input) then
+				active = false
+			end
+		end)
+
+		while active do
+			const success = safeCall(step)
+
+			if not success then
+				break
+			end
+
+			utility:Wait()
+		end
+
+		connection:Disconnect()
 	end
 end
 
@@ -435,6 +457,11 @@ do
 			}) or {}
 		})
 
+		const layout = utility:Create("UIListLayout", {
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 10)
+		})
+
 		local container = utility:Create("ScrollingFrame", {
 			Name = title,
 			Parent = library.container.Main,
@@ -447,22 +474,29 @@ do
 			ScrollBarThickness = 3,
 			ScrollBarImageColor3 = themes.DarkContrast,
 			Visible = false
-		}, {
-			utility:Create("UIListLayout", {
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				Padding = UDim.new(0, 10)
-			})
-		})
+		}, {layout})
 
-		return setmetatable({
+		const newPage = setmetatable({
 			library = library,
 			container = container,
 			button = button,
-			sections = {}
+			sections = {},
+			layout = layout
 		}, page)
+
+		layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+			newPage:Resize()
+		end)
+
+		return newPage
 	end
 
 	function section.new(page, title)
+		const layout = utility:Create("UIListLayout", {
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 4)
+		})
+
 		local container = utility:Create("ImageLabel", {
 			Name = title,
 			Parent = page.container,
@@ -495,21 +529,25 @@ do
 					TextXAlignment = Enum.TextXAlignment.Left,
 					TextTransparency = 1
 				}),
-				utility:Create("UIListLayout", {
-					SortOrder = Enum.SortOrder.LayoutOrder,
-					Padding = UDim.new(0, 4)
-				})
+				layout
 			})
 		})
 
-		return setmetatable({
+		const newSection = setmetatable({
 			page = page,
 			container = container.Container,
 			colorpickers = {},
 			modules = {},
 			binds = {},
 			lists = {},
+			layout = layout
 		}, section)
+
+		layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+			newSection:Resize()
+		end)
+
+		return newSection
 	end
 
 	function library:addPage(data)
@@ -582,9 +620,9 @@ do
 		themes[theme] = color3
 
 		for property, themedObjects in objects[theme] or {} do
-			for object in themedObjects do
+			for i, object in themedObjects do
 				if not object.Parent or (object.Name == "Button" and object.Parent.Name == "ColorPicker") then
-					themedObjects[object] = nil
+					themedObjects[i] = nil
 				else
 					object[property] = color3
 				end
@@ -713,8 +751,7 @@ do
 		notification.Title.Text = title
 		notification.Text.Text = text
 
-		const textSize = TextService:GetTextSize(text, 12, Enum.Font.Gotham, Vector2.new(math.huge, 16))
-		const fullWidth = textSize.X + 70
+		const fullWidth = notification.Text.TextBounds.X + 70
 
 		notificationStack[#notificationStack + 1] = notification
 
@@ -1467,8 +1504,6 @@ do
 		local canvasSize, canvasPosition = canvas.AbsoluteSize, canvas.AbsolutePosition
 		local colorSize, colorPosition = color.AbsoluteSize, color.AbsolutePosition
 
-		local draggingColor, draggingCanvas
-
 		local hue, sat, brightness = 0, 0, 1
 		local rgb = {
 			r = 255,
@@ -1476,17 +1511,20 @@ do
 			b = 255
 		}
 
+		const inputBoxes = {
+			R = tab.Container.Inputs.R.Textbox,
+			G = tab.Container.Inputs.G.Textbox,
+			B = tab.Container.Inputs.B.Textbox
+		}
+
 		self.colorpickers[colorpicker] = {
 			tab = tab,
+			inputs = inputBoxes,
 			callback = function(prop, value)
 				rgb[prop] = value
 				hue, sat, brightness = Color3.toHSV(Color3.fromRGB(rgb.r, rgb.g, rgb.b))
 			end
 		}
-
-		utility:DraggingEnded(function()
-			draggingColor, draggingCanvas = false, false
-		end)
 
 		self:updateColorPicker(module)
 
@@ -1541,51 +1579,57 @@ do
 			end
 		end
 
+		local function pushDrag()
+			const color3 = Color3.fromHSV(hue, sat, brightness)
+
+			this.color3 = color3
+			this.default = color3
+
+			rgb.r = color3.R * 255
+			rgb.g = color3.G * 255
+			rgb.b = color3.B * 255
+
+			colorpicker.Button.ImageColor3 = color3
+			color.Select.Position = UDim2.new(hue, 0, 0, 0)
+			canvas.ImageColor3 = Color3.fromHSV(hue, 1, 1)
+			canvas.Cursor.Position = UDim2.new(sat, 0, 1 - brightness, 0)
+
+			for name, input in inputBoxes do
+				const text = tostring(math.floor(math.clamp(color3[name], 0, 1) * 255))
+
+				if input.Text ~= text then
+					input.Text = text
+				end
+			end
+
+			safeCall(this.callback, color3)
+		end
+
 		canvas.MouseButton1Down:Connect(function()
 			canvasSize, canvasPosition = canvas.AbsoluteSize, canvas.AbsolutePosition
-			draggingCanvas = true
 
-			while draggingCanvas do
-				local x, y = mouse.X, mouse.Y
+			utility:Drag(function()
+				const newSat = math.clamp((mouse.X - canvasPosition.X) / canvasSize.X, 0, 1)
+				const newBrightness = 1 - math.clamp((mouse.Y - canvasPosition.Y) / canvasSize.Y, 0, 1)
 
-				sat = math.clamp((x - canvasPosition.X) / canvasSize.X, 0, 1)
-				brightness = 1 - math.clamp((y - canvasPosition.Y) / canvasSize.Y, 0, 1)
-
-				this.color3 = Color3.fromHSV(hue, sat, brightness)
-
-				for i, prop in {"r", "g", "b"} do
-					rgb[prop] = this.color3[prop:upper()] * 255
+				if newSat ~= sat or newBrightness ~= brightness then
+					sat, brightness = newSat, newBrightness
+					pushDrag()
 				end
-
-				this.default = Color3.fromHSV(hue, sat, brightness)
-				self:updateColorPicker(module)
-				utility:Tween(canvas.Cursor, {Position = UDim2.new(sat, 0, 1 - brightness, 0)}, 0.1)
-
-				safeCall(this.callback, this.color3)
-				utility:Wait()
-			end
+			end)
 		end)
 
 		color.MouseButton1Down:Connect(function()
 			colorSize, colorPosition = color.AbsoluteSize, color.AbsolutePosition
-			draggingColor = true
 
-			while draggingColor do
-				hue = 1 - math.clamp(1 - ((mouse.X - colorPosition.X) / colorSize.X), 0, 1)
-				this.color3 = Color3.fromHSV(hue, sat, brightness)
+			utility:Drag(function()
+				const newHue = math.clamp((mouse.X - colorPosition.X) / colorSize.X, 0, 1)
 
-				for i, prop in {"r", "g", "b"} do
-					rgb[prop] = this.color3[prop:upper()] * 255
+				if newHue ~= hue then
+					hue = newHue
+					pushDrag()
 				end
-
-				const x = hue
-				this.default = Color3.fromHSV(hue, sat, brightness)
-				self:updateColorPicker(module)
-				utility:Tween(tab.Container.Color.Select, {Position = UDim2.new(x, 0, 0, 0)}, 0.1)
-
-				safeCall(this.callback, this.color3)
-				utility:Wait()
-			end
+			end)
 		end)
 
 		local button = colorpicker.Button
@@ -1787,26 +1831,21 @@ do
 		local textbox = slider.TextBox
 		local circle = slider.Slider.Bar.Fill.Circle
 
-		local dragging
-
 		self:updateSlider(module)
 
-		utility:DraggingEnded(function()
-			dragging = false
-		end)
-
 		slider.MouseButton1Down:Connect(function()
-			dragging = true
+			utility:Tween(circle, {ImageTransparency = 0}, 0.1)
 
-			while dragging do
-				utility:Tween(circle, {ImageTransparency = 0}, 0.1)
+			utility:Drag(function()
+				const previous = this.value
 
 				this.value = nil
-				this.value = self:updateSlider(module)
-				safeCall(this.callback, this.value)
+				this.value = self:updateSlider(module, nil, true)
 
-				utility:Wait()
-			end
+				if this.value ~= previous then
+					safeCall(this.callback, this.value)
+				end
+			end)
 
 			task.wait(0.5)
 			utility:Tween(circle, {ImageTransparency = 1}, 0.2)
@@ -1930,7 +1969,7 @@ do
 			})
 		})
 
-		local module = {Instance = dropdown, Options = this, opened = false}
+		local module = {Instance = dropdown, Options = this, opened = false, entryButtons = {}, entryValues = {}}
 		self.modules[#self.modules + 1] = module
 
 		local search = dropdown.Search
@@ -1966,10 +2005,6 @@ do
 				this.title = nil
 				self:updateDropdown(module, {update = sorted})
 			end
-		end)
-
-		dropdown:GetPropertyChangedSignal("Size"):Connect(function()
-			self:Resize()
 		end)
 
 		function this:Update(dataOptions)
@@ -2092,13 +2127,8 @@ do
 	end
 
 	function page:Resize(scroll)
-		const padding = 10
-		local size = 0
-
-		for i = 1, #self.sections do
-			local pageSection = self.sections[i]
-			size = size + pageSection.container.Parent.AbsoluteSize.Y + padding
-		end
+		const count = #self.sections
+		const size = if count > 0 then self.layout.AbsoluteContentSize.Y + 10 else 0
 
 		self.container.CanvasSize = UDim2.new(0, 0, 0, size)
 		self.container.ScrollBarImageTransparency = size > self.container.AbsoluteSize.Y and 0 or 1
@@ -2113,18 +2143,12 @@ do
 			return
 		end
 
-		const padding = 4
-		local size = (4 * padding) + self.container.Title.AbsoluteSize.Y
-
-		for i, module in self.modules do
-			size = size + module.Instance.AbsoluteSize.Y + padding
-		end
+		const size = self.layout.AbsoluteContentSize.Y + 16
 
 		if smooth then
 			utility:Tween(self.container.Parent, {Size = UDim2.new(1, -10, 0, size)}, 0.05)
 		else
 			self.container.Parent.Size = UDim2.new(1, -10, 0, size)
-			self.page:Resize()
 		end
 	end
 
@@ -2229,16 +2253,12 @@ do
 		utility:Tween(tab.Container.Canvas, {ImageColor3 = Color3.fromHSV(hue, 1, 1)}, 0.5)
 		utility:Tween(tab.Container.Canvas.Cursor, {Position = UDim2.new(sat, 0, 1 - brightness, 0)}, 0.5)
 
-		for i, container in tab.Container.Inputs:GetChildren() do
-			if container:IsA("ImageLabel") then
-				local value = math.clamp(color3[container.Name], 0, 1) * 255
-
-				container.Textbox.Text = math.floor(value)
-			end
+		for name, input in picker.inputs do
+			input.Text = tostring(math.floor(math.clamp(color3[name], 0, 1) * 255))
 		end
 	end
 
-	function section:updateSlider(module, typedValue)
+	function section:updateSlider(module, typedValue, instant)
 		local slider = module.Instance
 		local options = module.Options
 
@@ -2274,9 +2294,17 @@ do
 		end
 
 		if typedValue == nil or not slider.TextBox:IsFocused() then
-			slider.TextBox.Text = tostring(options.value)
+			const valueText = tostring(options.value)
+
+			if slider.TextBox.Text ~= valueText then
+				slider.TextBox.Text = valueText
+			end
 		end
-		utility:Tween(bar.Fill, {Size = UDim2.new(percent, 0, 1, 0)}, 0.1)
+		if instant then
+			bar.Fill.Size = UDim2.new(percent, 0, 1, 0)
+		else
+			utility:Tween(bar.Fill, {Size = UDim2.new(percent, 0, 1, 0)}, 0.1)
+		end
 
 		if options.value ~= options.lvalue and slider.ImageTransparency == 0 then
 			utility:Pop(slider, 10)
@@ -2296,55 +2324,74 @@ do
 			dropdown.Search.TextBox.Text = options.title
 		end
 
-		local entries = 0
-
 		utility:Pop(dropdown.Search, 10)
 
-		for i, button in dropdown.List.Frame:GetChildren() do
-			if button:IsA("ImageButton") then
-				button:Destroy()
+		local frame = dropdown.List.Frame
+		local list = aOptions.update or options.list
+		const entries = #list
+		const buttons = module.entryButtons
+		const values = module.entryValues
+		const entrySize = if entries > 3 then UDim2.new(1, -6, 0, 30) else UDim2.new(1, 0, 0, 30)
+
+		for i = 1, entries do
+			local button = buttons[i]
+
+			if not button then
+				button = utility:Create("ImageButton", {
+					Parent = frame,
+					BackgroundTransparency = 1,
+					BorderSizePixel = 0,
+					LayoutOrder = i,
+					ZIndex = 2,
+					Image = "rbxassetid://5028857472",
+					ImageColor3 = themes.DarkContrast,
+					ScaleType = Enum.ScaleType.Slice,
+					SliceCenter = Rect.new(2, 2, 298, 298)
+				}, {
+					utility:Create("TextLabel", {
+						Name = "Label",
+						BackgroundTransparency = 1,
+						Position = UDim2.new(0, 10, 0, 0),
+						Size = UDim2.new(1, -10, 1, 0),
+						ZIndex = 3,
+						Font = Enum.Font.Gotham,
+						Text = "",
+						TextColor3 = themes.TextColor,
+						TextSize = 12,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextTransparency = 0.1
+					})
+				})
+
+				button.MouseButton1Click:Connect(function()
+					const value = values[i]
+
+					if value == nil then
+						return
+					end
+
+					safeCall(options.callback, value)
+
+					options.title = value
+					self:updateDropdown(module)
+				end)
+
+				buttons[i] = button
+			end
+
+			values[i] = list[i]
+			button.Size = entrySize
+			button.Visible = true
+
+			if button.Label.Text ~= list[i] then
+				button.Label.Text = list[i]
 			end
 		end
 
-		local list = aOptions.update or options.list
-
-		for i, value in list do
-			local button = utility:Create("ImageButton", {
-				Parent = dropdown.List.Frame,
-				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				Size = UDim2.new(1, 0, 0, 30),
-				ZIndex = 2,
-				Image = "rbxassetid://5028857472",
-				ImageColor3 = themes.DarkContrast,
-				ScaleType = Enum.ScaleType.Slice,
-				SliceCenter = Rect.new(2, 2, 298, 298)
-			}, {
-				utility:Create("TextLabel", {
-					BackgroundTransparency = 1,
-					Position = UDim2.new(0, 10, 0, 0),
-					Size = UDim2.new(1, -10, 1, 0),
-					ZIndex = 3,
-					Font = Enum.Font.Gotham,
-					Text = value,
-					TextColor3 = themes.TextColor,
-					TextSize = 12,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextTransparency = 0.1
-				})
-			})
-
-			button.MouseButton1Click:Connect(function()
-				safeCall(options.callback, value)
-
-				options.title = value
-				self:updateDropdown(module)
-			end)
-
-			entries = entries + 1
+		for i = entries + 1, #buttons do
+			buttons[i].Visible = false
+			values[i] = nil
 		end
-
-		local frame = dropdown.List.Frame
 
 		const openHeight = if entries == 0 then 30 else math.clamp(entries, 0, 3) * 34 + 38
 
@@ -2357,12 +2404,6 @@ do
 		end
 
 		if entries > 3 then
-			for i, button in dropdown.List.Frame:GetChildren() do
-				if button:IsA("ImageButton") then
-					button.Size = UDim2.new(1, -6, 0, 30)
-				end
-			end
-
 			frame.CanvasSize = UDim2.new(0, 0, 0, (entries * 34) - 4)
 			frame.ScrollBarImageTransparency = 0
 		else
