@@ -86,13 +86,12 @@ end
 local function stringifyList(list)
 	const converted = {}
 
-	for i, v in list or {} do
-		converted[i] = tostring(v)
+	for _, v in list or {} do
+		table.insert(converted, tostring(v))
 	end
 
 	return converted
 end
-
 do
 	function utility:Create(instance, properties, children)
 		local object = Instance.new(instance)
@@ -1976,11 +1975,12 @@ do
 		local focused
 
 		search.Button.MouseButton1Click:Connect(function()
+			this.title = nil
+
 			if search.Button.Rotation == 0 then
-				this.title = nil
 				self:updateDropdown(module)
 			else
-				this.title = nil
+				module.query = ""
 				self:updateDropdown(module, {update = {}})
 			end
 		end)
@@ -1988,6 +1988,7 @@ do
 		search.TextBox.Focused:Connect(function()
 			if search.Button.Rotation == 0 then
 				this.title = nil
+				module.query = ""
 				self:updateDropdown(module, {update = {}})
 			end
 
@@ -2000,9 +2001,11 @@ do
 
 		search.TextBox:GetPropertyChangedSignal("Text"):Connect(function()
 			if focused then
-				local sorted = utility:Sort(search.TextBox.Text, this.list)
+				const query = search.TextBox.Text
+				const sorted = utility:Sort(query, this.list)
 
 				this.title = nil
+				module.query = query
 				self:updateDropdown(module, {update = sorted})
 			end
 		end)
@@ -2020,7 +2023,10 @@ do
 				module.Options.title = tostring(dataOptions.title)
 			end
 
-			return section:updateDropdown(module, {noOpen = true})
+			const query = module.query or ""
+			const filtered = if query ~= "" then utility:Sort(query, module.Options.list) else nil
+
+			return section:updateDropdown(module, {noOpen = true, update = filtered})
 		end
 
 		if this.default then
@@ -2319,6 +2325,10 @@ do
 		local dropdown = module.Instance
 		local options = module.Options
 		aOptions = aOptions or {}
+
+		if not aOptions.update then
+			module.query = ""
+		end
 
 		if options.title then
 			dropdown.Search.TextBox.Text = options.title
