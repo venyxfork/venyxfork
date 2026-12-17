@@ -13,4 +13,5 @@
 
 ## Notes
 - Bugs might exist.
+- Types aren't 100% accurate because I suck at types.
 - Yeah they probably do.
